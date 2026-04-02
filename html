@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IIM Shillong Calculator</title>
+<style>
+    body { font-family: Arial; background: #f5f7fa; padding: 20px; }
+    .container {
+        max-width: 650px; margin: auto; background: white;
+        padding: 20px; border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    input, button { width: 100%; padding: 10px; margin: 5px 0; }
+    small { color: #555; display: block; margin-bottom: 8px; }
+    button { background: #007bff; color: white; border: none; cursor: pointer; }
+    .note {
+        background: #eef5ff; padding: 10px;
+        border-left: 4px solid #007bff; margin-bottom: 15px;
+        font-size: 14px;
+    }
+    .insight {
+        margin-top: 10px; padding: 10px;
+        background: #f0fff4; border-left: 4px solid green;
+    }
+    .result { margin-top: 15px; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>IIM Shillong Score Calculator</h2>
+
+    <!-- EXISTING NOTE (KEPT) -->
+    <div class="note">
+        <strong>How to fill:</strong><br>
+        • CAT Percentile: Your overall CAT score (0–100)<br>
+        • Academic %: Enter actual percentages from marksheets<br>
+        • Work Experience: Total months of full-time experience<br>
+        • Avg Top 50 ARS: Estimated (usually ~30–35)<br>
+        • PI Score: Interview score (0–100)<br>
+        • Gender Bonus: Tick if eligible (non-dominant gender)
+    </div>
+
+    <!-- EXISTING + IMPROVED ARS NOTE -->
+    <div class="note">
+        <strong>What is Average ARS?</strong><br>
+        • Average ARS = average score of top 50 candidates<br>
+        • Used in: NARS = ARS / Avg ARS<br><br>
+
+        <strong>How values affect you:</strong><br>
+        • 28–30 → You gain advantage (higher NARS) ↑<br>
+        • 30–35 → Normal realistic range<br>
+        • 35–38 → You lose advantage (lower NARS) ↓<br><br>
+
+        <strong>What your value means:</strong><br>
+        • If YOUR ARS > Avg ARS → You benefit ✅<br>
+        • If YOUR ARS < Avg ARS → Slight disadvantage ⚠️<br>
+        • If equal → Neutral ➖
+    </div>
+
+    <input type="number" id="cat" placeholder="CAT Percentile">
+    <input type="number" id="x" placeholder="Class 10 %">
+    <input type="number" id="xii" placeholder="Class 12 %">
+    <input type="number" id="grad" placeholder="Graduation %">
+    <input type="number" id="work" placeholder="Work Experience (months)">
+
+    <input type="number" id="avgArs" placeholder="Avg Top 50 ARS">
+    <small>Try: 30, 32, 35 to see best/worst case</small>
+
+    <input type="number" id="pi" placeholder="PI Score">
+
+    <label><input type="checkbox" id="gender"> Gender Diversity Bonus</label>
+
+    <button onclick="calculate()">Calculate</button>
+
+    <div class="result" id="output"></div>
+    <div class="insight" id="insight"></div>
+</div>
+
+<script>
+function scoreX(p) {
+    if (p >= 95) return 10;
+    if (p >= 90) return 9;
+    if (p >= 85) return 8;
+    if (p >= 80) return 5;
+    if (p >= 75) return 2;
+    return 0;
+}
+
+function scoreGrad(p) {
+    if (p >= 95) return 10;
+    if (p >= 90) return 9;
+    if (p >= 85) return 8;
+    if (p >= 80) return 6;
+    if (p >= 75) return 4;
+    if (p >= 70) return 2;
+    return 0;
+}
+
+function scoreWork(m) {
+    if (m < 7) return 0;
+    if (m < 12) return 6;
+    if (m < 18) return 12;
+    if (m < 24) return 14;
+    if (m < 30) return 10;
+    if (m < 36) return 6;
+    if (m < 42) return 2;
+    return 0;
+}
+
+function calculate() {
+    let cat = parseFloat(document.getElementById("cat").value) || 0;
+    let x = parseFloat(document.getElementById("x").value) || 0;
+    let xii = parseFloat(document.getElementById("xii").value) || 0;
+    let grad = parseFloat(document.getElementById("grad").value) || 0;
+    let work = parseInt(document.getElementById("work").value) || 0;
+    let avgArs = parseFloat(document.getElementById("avgArs").value) || 1;
+    let pi = parseFloat(document.getElementById("pi").value) || 0;
+    let gender = document.getElementById("gender").checked ? 10 : 0;
+
+    let A = scoreX(x);
+    let B = scoreX(xii);
+    let C = scoreGrad(grad);
+    let D = scoreWork(work);
+
+    let ARS = A + B + C + D;
+    let NARS = ARS / avgArs;
+
+    let phase1 = 0.65 * cat + 0.35 * NARS;
+    let finalScore = 0.4 * cat + 0.4 * pi + 0.1 * ARS + 0.1 * gender;
+
+    document.getElementById("output").innerHTML =
+        `ARS: ${ARS}<br>
+         NARS: ${NARS.toFixed(2)}<br>
+         Phase 1 Score: ${phase1.toFixed(2)}<br>
+         Final Score: ${finalScore.toFixed(2)}`;
+
+    let insightText = "";
+    if (ARS > avgArs) {
+        insightText = "✅ Your ARS is ABOVE average → You benefit";
+    } else if (ARS < avgArs) {
+        insightText = "⚠️ Your ARS is BELOW average → Slight disadvantage";
+    } else {
+        insightText = "➖ Your ARS equals average → Neutral";
+    }
+
+    document.getElementById("insight").innerHTML = insightText;
+}
+</script>
+
+</body>
+</html>
